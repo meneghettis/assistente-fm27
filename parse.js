@@ -136,7 +136,9 @@ function parseSave(buf,say=()=>{}){
   try{const e=[];for(let z=Math.floor(end);z<T[0][0]&&e.length<=jc;z++)if(d[z]===204&&d[z+1]===0&&d[z+2]===179&&d[z+3]===7&&d[z+4]===204&&d[z+5]===0&&d[z+6]===179&&d[z+7]===7&&d[z+8]===0&&d[z+9]===0){e.push(z+10);z+=60}
     if(e.length===jc)for(const x of out){const a=x.f?e[x.f-1]:e[0]-129,n=d[a+45];if(d[a+30]<=20)x.mo=d[a+30];{const l=[],g=[];for(let w=31;w<36;w++)if(d[a+w]&&d[a+w]<=10)l.push(d[a+w]);for(let w=16;w<30;w+=2){const c=u16(a+w);if(c!==65535&&C.has(c)&&c!==x.own)g.push(c)}if(l.length)x.fo=l;if(g.length&&d[a+11]<=7)x.it=g}if(n>8||x.own<0)continue;const w=u32(a+46+5*n);if(!u32(a+50+5*n)&&w>=500&&w<6e8)x.ask=w}}catch{}
   // carreira: temporada, jogos, gols, nota média, clube e taxa; cada linha aponta para a próxima
-  try{let h=0,cn=0;for(let z=T[2][0];z<N-80;z++)if(d[z]===1&&u32(z)===1&&u32(z+16)===2&&u32(z+32)===3&&u32(z+48)===4&&d[z+4]<90){const c=u32(z-16);if(c>1e5&&c<5e6){h=z-12;cn=c;break}}
+  try{let h=0,cn=0;// quantidade seguida de linhas de 16 bytes; linhas de quem saiu do jogo são reaproveitadas, então confere uma amostra em vez do começo
+    const lm=year-1970+1,rw=(o,c)=>{if(d[o]<8||d[o]>lm||u16(o+6)>1000&&u16(o+6)!==65535)return false;const nx=u32(o+12),cl=u16(o+8);return(nx===NIL||nx<c)&&(cl===65535||C.has(cl))};
+    for(let z=T[2][0];z<N-80&&!h;z++){if(d[z+3]||d[z+4]<8||d[z+4]>lm)continue;const c=u32(z);if(c<1e5||c>5e6||z+4+16*c>N)continue;let k=0;while(k<8&&rw(z+4+16*k,c))k++;if(k<8)continue;let g=0;for(let q=0;q<400;q++)if(rw(z+4+16*Math.floor(c*q/400),c))g++;if(g>=360){h=z+4;cn=c}}
     if(h){const lim=year-1970-4;for(const x of out){let k=u32(R[x.f]+4),g=0;const l=[];while(k<cn&&g++<60){const o=h+16*k;if(d[o]>=lim&&d[o]<=year-1970+1)l.push([d[o]+1970,u16(o+8),d[o+1],d[o+2],u16(o+6)<=1000?u16(o+6):0,d[o+3],u16(o+10)]);k=u32(o+12)}if(l.length)x.cr=l;const e=l[l.length-1];if(x.own===myClub&&x.sq===myClub&&e&&e[6]===65534&&e[0]===year&&e[1]!==myClub&&C.has(e[1]))x.sq=e[1],x.lo=1}}}catch{}
   // arquivos internos compactados: índice, calendário e placares
   let fx=null;try{let a=-1;for(let z=N-24;z>N*.9;z--)if(d[z]===102&&d[z+1]===109&&d[z+2]===102&&d[z+3]===46&&d[z+24]===40&&d[z+25]===181&&d[z+26]===47&&d[z+27]===253)a=z;
@@ -152,12 +154,12 @@ function parseSave(buf,say=()=>{}){
           z+=15}
         fx.sort((a,b)=>a[0]-b[0]||a[1]-b[1])}}}catch{fx=null}
   // verba de transferências (libras): uma ficha por clube, na ordem do número do clube
-  const bd={};try{
+  let wb=0;const bd={};try{ // wb: orçamento salarial do clube do treinador, na mesma unidade dos salários
     const q=o=>v.getInt32(o+4,true)*4294967296+u32(o),ok=o=>{if(o<0||o+140>N||(d[o+8]>9&&d[o+8]<250)||d[o+12]||d[o+131]>1)return false;const b=q(o);if(b<-2e9||b>2e10)return false;for(let z=117;z<129;z++)if(d[o+z]!==255&&d[o+z]>20)return false;return true},nx=o=>o+132+(d[o+131]===1?68:0),M=2e7;
     let e=-1;for(let z=end;z<Math.min(N-60,T[0][0]);z++)if(d[z+1]===45&&d[z+2]===49&&u32(z)===M&&!u32(z+4)&&u32(z+8)===M&&u32(z+16)===M&&u32(z+24)===M&&u32(z+32)===M){e=z-65;break}
     if(e>0){const nc=club[club.length-1].id+1;let n=0,o=e;while(n<nc&&ok(o)){o=nx(o);n++}
       const k0=nc-n;let st=-1,qt=0;for(let z=e-132*k0;z>=e-200*k0-1&&z>0;z--){let x=z,k=0;while(k<k0&&x<e&&ok(x)){x=nx(x);k++}if(k===k0&&x===e){if(st<0||nx(z)!==nx(st))qt++;if(st<0)st=z}}
-      if(k0>0&&qt===1){let x=st;for(let k=0;k<nc;k++){const c=C.get(k);if(c&&(c.div>=0||k===myClub)){const b=q(x);if(b>=0)bd[k]=b}x=nx(x)}}}
+      if(k0>0&&qt===1){let x=st;for(let k=0;k<nc;k++){const c=C.get(k);if(c&&(c.div>=0||k===myClub)){const b=q(x);if(b>=0)bd[k]=b;if(k===myClub){const w=q(x+9);if(w>0&&w<5e6)wb=w}}x=nx(x)}}}
   }catch{}
   // números da temporada do clube do treinador: listas seguidas de (jogador, quantidade) — gols, assistências, 0, sem levar gol, jogos, melhor em campo.
   // só vale se os gols baterem com os placares de liga e copa
@@ -168,7 +170,7 @@ function parseSave(buf,say=()=>{}){
       if(mx>gs||sm(j)<gs*11||sm(j)>gs*16)continue;const m=ls(o)||[];
       const put=(l,k)=>{for(const[i,w]of l){const p=by.get(i);(p.se=p.se||[0,0,0,0,0])[k]=w}};put(j,0);put(g,1);put(a,2);put(c,3);put(m,4);for(const x of out)if(x.lo&&x.se)x.sq=myClub;break}}}catch{}
   const ds={};for(const c of club)if(c.ok&&c.div>=0&&comp[c.div])ds[c.div]=(ds[c.div]||0)+1;
-  return{v:5,bd,fx,cn:comp,my:myClub,day,year,people:ptop,staff,players:out,
+  return{v:5.1,wb,bd,fx,cn:comp,my:myClub,day,year,people:ptop,staff,players:out,
     clubs:club.filter(c=>c.ok||c.id===myClub).map(c=>[c.id,c.n,c.nat,c.div]),
     names:Object.fromEntries(club.map(c=>[c.id,c.n])),nat,
     comps:Object.fromEntries(Object.keys(ds).filter(k=>ds[k]>=8&&ds[k]<=40).map(k=>[k,comp[k]]))};
