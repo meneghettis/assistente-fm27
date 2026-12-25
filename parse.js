@@ -97,13 +97,13 @@ function parseSave(buf,say=()=>{}){
     if(!j)for(let k=o+50;k<o+92&&k+20<=e;k++){const c=u32(k-22),y=u16(k-16);if(u32(k-4)>=jc||(c!==NIL&&!C.has(c))||y<1995||y>year||u16(k-18)>366)continue;let ok=1,q=0;for(let z=k-12;z<k-4;z++)if(d[z]<1||d[z]>20)ok=0;for(let z=0;z<4;z++)if(u32(k+4*z)===NIL)q++;else if(u32(k+4*z)>2e5)ok=0;if(ok&&q===3){j=k;break}}
     if(!j)continue;const id=u32(j-4);if(id>=jc)continue;
     const b=R[id],ca=d[b+59],pa=Math.max(ca,d[b+61]);if(ca<20||ca>200||pa>200)continue;
-    const own=u32(j-22),ks=K.get(i)||[],k=ks.find(x=>x[0]===own&&x[5]===255)||ks.find(x=>x[0]===own)||null,cn=u32(o+16);
+    const own=u32(j-22),ks=K.get(i)||[],k=ks.find(x=>x[0]===own&&x[5]===255)||ks.find(x=>x[0]===own)||ks.find(x=>x[5]===255)||null,cn=u32(o+16);
     const raw=[];for(let z=0;z<RAW;z++)raw.push(v.getInt8(b+8+z));
     has[i]=1;
     // indisponível: itens de 19 bytes (tipo, início, fim); tipo 14 é lesão longa, 11 é suspensão
     let ou=0;const un=u32(b+78);if(un<9)for(let z=0;z<un;z++){const q=b+82+19*z,t=d[q],ey=u16(q+9),em=d[q+8],ed=u16(q+6);if(em>11||ed<1||ed>31||ey<year)continue;const e=ey*1e4+(em+1)*100+ed,dt=new Date(Date.UTC(year,0,1+day)),n=dt.getUTCFullYear()*1e4+(dt.getUTCMonth()+1)*100+dt.getUTCDate();if(e>=n)ou=t===14||ou===1?1:Math.max(ou,e)}
     out.push({i,f:id,uid:u32(o+4),n:cn!==NIL?tn(2,cn):tn(1,u32(o+8))+' '+tn(0,u32(o+12)),y:u16(o+22),d:u16(o+20),nat:u16(o+24),n2:((c)=>c>0&&c<6?Array.from({length:c},(_,z)=>u16(o+28+2*z)):[])(u16(o+26)),
-      own:C.has(own)?own:own===NIL?-1:-2,sq:-1,jy:u16(j-16),jd:u16(j-18),w:k?k[1]:0,end:k?k[2]:0,st:k?k[3]:0,ed:k?k[4]:0,li:k&&k[5]===255?k[7]&67:0,mk:ks.some(z=>z[0]!==own&&fechado(z))?1:0,ng:(l=>l.length?l:undefined)([...new Map(ks.filter(z=>z[5]!==255&&z[0]!==own).sort((a,b)=>fechado(a)-fechado(b)).map(z=>[z[0],[z[0],z[5],z[1],z[2],z[6]]])).values()]),ca,pa,rep:u16(b+63),rw:u16(b+67),inj:d[b+25],con:d[b+22],pr:d[j-7],dt:d[j-10],ou,val:0,raw,pos:[...d.subarray(b+42,b+57)],ft:[d[b+57],d[b+58]]});
+      own:C.has(own)?own:own===NIL?-1:-2,sq:-1,jy:u16(j-16),jd:u16(j-18),w:k?k[1]:0,end:k?k[2]:0,st:k?k[3]:0,ed:k?k[4]:0,li:k&&k[5]===255?k[7]&67:0,cc:k&&k[5]===255&&k[0]!==own?k[0]:undefined,mk:ks.some(z=>z[0]!==own&&fechado(z))?1:0,ng:(l=>l.length?l:undefined)([...new Map(ks.filter(z=>z[5]!==255&&z[0]!==own).sort((a,b)=>fechado(a)-fechado(b)).map(z=>[z[0],[z[0],z[5],z[1],z[2],z[6]]])).values()]),ca,pa,rep:u16(b+63),rw:u16(b+67),inj:d[b+25],con:d[b+22],pr:d[j-7],dt:d[j-10],ou,val:0,raw,pos:[...d.subarray(b+42,b+57)],ft:[d[b+57],d[b+58]]});
   }
   // valor de mercado (libras): o jogo só guarda o do elenco do usuário e de parte dos mais conhecidos
   {const m=new Map(out.map(x=>[x.i,x]));for(let i=Math.floor(N*.8);i<N-24;i++){if(d[i+10]!==255||d[i+11]!==255)continue;const x=m.get(u32(i));if(!x||x.val||x.own<0||u16(i+4)!==x.nat||u16(i+8)!==(x.own&65535))continue;const v=u32(i+12);if(v>=5e4&&v<=4e8)x.val=v}}
@@ -168,7 +168,7 @@ function parseSave(buf,say=()=>{}){
       if(mx>gs||sm(j)<gs*11||sm(j)>gs*16)continue;const m=ls(o)||[];
       const put=(l,k)=>{for(const[i,w]of l){const p=by.get(i);(p.se=p.se||[0,0,0,0,0])[k]=w}};put(j,0);put(g,1);put(a,2);put(c,3);put(m,4);for(const x of out)if(x.lo&&x.se)x.sq=myClub;break}}}catch{}
   const ds={};for(const c of club)if(c.ok&&c.div>=0&&comp[c.div])ds[c.div]=(ds[c.div]||0)+1;
-  return{v:4.9,bd,fx,cn:comp,my:myClub,day,year,people:ptop,staff,players:out,
+  return{v:5,bd,fx,cn:comp,my:myClub,day,year,people:ptop,staff,players:out,
     clubs:club.filter(c=>c.ok||c.id===myClub).map(c=>[c.id,c.n,c.nat,c.div]),
     names:Object.fromEntries(club.map(c=>[c.id,c.n])),nat,
     comps:Object.fromEntries(Object.keys(ds).filter(k=>ds[k]>=8&&ds[k]<=40).map(k=>[k,comp[k]]))};
